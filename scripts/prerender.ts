@@ -49,13 +49,13 @@ function extractHeadings(content: string): string[] {
     .map((b) => b.slice(3));
 }
 
-function mdToHtml(content: string): string {
+function mdToHtml(content: string, figHtml = ''): string {
   let h2Index = 0;
   return content
     .split(/\n{2,}/)
     .map((b) => b.trim())
     .filter(Boolean)
-    .map((b) => (b.startsWith('## ') ? `<h2 id="sec-${h2Index++}">${esc(b.slice(3))}</h2>` : `<p>${escInline(b)}</p>`))
+    .map((b) => (b === '{{fig}}' ? figHtml : b.startsWith('## ') ? `<h2 id="sec-${h2Index++}">${esc(b.slice(3))}</h2>` : `<p>${escInline(b)}</p>`))
     .join('\n');
 }
 
@@ -105,9 +105,12 @@ function wrap(depth: number, title: string, desc: string, urlPath: string, bodyH
 const homeDesc =
   '東京都台東区谷中の歴史と文化を一次資料でまとめる。寺町の成り立ち、関東大震災と東京大空襲、谷中霊園、街並み保存運動まで。';
 const titleOf = (id: string) => articles.find((a) => a.id === id)?.title ?? '';
-const groupedHtml = ARTICLE_GROUPS.map((g) =>
-  `<h3 style="font-size:1.02rem;margin:18px 0 4px;color:#2f2b26">${esc(g.title)}</h3>\n<p style="margin:0;color:#74695c;font-size:0.88rem">${esc(g.lead)}</p>\n<ul style="padding-left:18px">${g.ids.filter((id) => titleOf(id)).map((id) => `<li><a href="${BASE}/articles/${id}/" style="color:#2f2b26">${esc(titleOf(id))}</a></li>`).join('\n')}</ul>`,
-).join('\n');
+const groupedHtml = ARTICLE_GROUPS.map((g) => {
+  const ids = g.ids.filter((id) => titleOf(id));
+  const [first, ...others] = ids;
+  const dek = articles.find((a) => a.id === first)?.dek ?? '';
+  return `<h3 style="font-size:1.02rem;margin:18px 0 4px;color:#2f2b26">${esc(g.title)}</h3>\n<p style="margin:0;color:#74695c;font-size:0.88rem">${esc(g.lead)}</p>\n<p style="margin:8px 0"><a href="${BASE}/articles/${first}/" style="color:#2f2b26"><strong>${esc(titleOf(first))}</strong></a><br/><span style="color:#74695c;font-size:0.88rem">${esc(dek)}</span></p>\n<ul style="padding-left:18px">${others.map((id) => `<li><a href="${BASE}/articles/${id}/" style="color:#2f2b26">${esc(titleOf(id))}</a></li>`).join('\n')}</ul>`;
+}).join('\n');
 const homeBody = `<article style="${shellStyle}">
   <p style="color:#74695c;font-size:0.8rem">${esc(SITE_NAME)}　東京都台東区 谷中</p>
   <h1 style="${h1Style}">${esc(HOOK.catch).replace('\n', '<br/>')}</h1>
@@ -172,8 +175,8 @@ for (const a of articles) {
     <p style="color:#74695c">${esc(a.dek)}</p>
     ${ARTICLE_POINTS[a.id] ? `<div style="margin:12px 0;padding:12px 14px;background:#fff;border:2px solid #9c6b2e;border-radius:8px"><p style="margin:0 0 4px;font-weight:700;color:#7f5522;font-size:0.85rem">ざっくり3行</p><ol style="margin:0;padding-left:1.3em">${ARTICLE_POINTS[a.id].map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div>` : ''}
     ${tocHtml(a.body)}
-    ${mdToHtml(a.body)}
-    ${fig ?? ''}
+    ${mdToHtml(a.body, fig ?? '')}
+    ${a.body.includes('{{fig}}') ? '' : (fig ?? '')}
     <div style="margin-top:24px;padding:14px 16px;background:#fff;border:1px solid #ddd6c8;border-radius:6px">
       <strong>出典</strong>
       <ul style="margin:6px 0 0;padding-left:18px">${sourcesHtml}</ul>

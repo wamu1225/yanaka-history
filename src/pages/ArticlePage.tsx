@@ -21,6 +21,7 @@ export default function ArticlePage({ id }: { id: string }) {
   const prev = articles.find((a) => a.order === article.order - 1);
   const next = articles.find((a) => a.order === article.order + 1);
   const fig = figureHtml(article.id);
+  const inlineFig = article.body.includes('{{fig}}');
   const headings = extractHeadings(article.body);
 
   return (
@@ -50,9 +51,9 @@ export default function ArticlePage({ id }: { id: string }) {
         </nav>
       )}
 
-      <div className="article-body">{renderMarkdown(article.body)}</div>
+      <div className="article-body">{renderMarkdown(article.body, inlineFig ? fig : null)}</div>
 
-      {fig && <div dangerouslySetInnerHTML={{ __html: fig }} />}
+      {fig && !inlineFig && <div dangerouslySetInnerHTML={{ __html: fig }} />}
 
       <div className="article-sources">
         <div className="article-sources__label">出典</div>

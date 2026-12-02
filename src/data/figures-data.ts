@@ -321,24 +321,35 @@ function buildSurvivingTimelineSvg(): string {
 }
 
 function buildWhySurvivedSvg(): string {
-  const box = (y: number, color: string, text: string) =>
-    `<rect x="20" y="${y}" width="260" height="32" rx="3" fill="none" stroke="${color}" stroke-width="2"/>` +
-    `<text x="150" y="${y + 20}" font-size="11.5" fill="#2a2622" text-anchor="middle">${text}</text>`;
+  // 1657〜1923は1年0.45px、1923〜1984は1年4px（拡大）。軸は2本に分け、間に「縮めた」印を置く
+  const ev = [
+    { y: 30, year: '1657', lines: ['明暦の大火。寺が', '谷中の縁へ移る'], color: '#9c6b2e' },
+    { y: 125, year: '1868', lines: ['上野戦争。経王寺の', '山門に弾痕が残る'], color: '#9c6b2e' },
+    { y: 190, year: '1923', lines: ['関東大震災。低地は', '焼け、台地の谷中は残る'], color: '#5c7a52' },
+    { y: 278, year: '1945年3月4日', lines: ['空襲。死傷約500人・', '全半壊約200戸'], color: '#b5533c' },
+    { y: 326, year: '1957', lines: ['五重塔が放火で全焼'], color: '#b5533c' },
+    { y: 434, year: '1984', lines: ['『谷根千』創刊。', '住民が町を守る側に'], color: '#1b4b43' },
+  ];
+  const parts = ev
+    .map((e) =>
+      `<circle cx="40" cy="${e.y}" r="8" fill="${e.color}"/>` +
+      `<text x="62" y="${e.y - 3}" font-size="13" font-weight="700" fill="#2a2622">${e.year}</text>` +
+      e.lines.map((l, i) => `<text x="62" y="${e.y + 12 + i * 13}" font-size="11.5" fill="#2a2622">${l}</text>`).join(''),
+    )
+    .join('\n    ');
   return `<figure class="fig">
-  <svg viewBox="0 0 300 232" role="img" aria-labelledby="why-title why-desc">
-    <title id="why-title">谷中が残った4つの要因の図</title>
-    <desc id="why-desc">寺院の移転、高台の地形、1945年の空襲の条件、戦後の保存活動という4つの要因が重なって、今の谷中の町並みが残ったことを示す図。</desc>
-    <rect width="300" height="232" fill="#f3efe6"/>
-    ${box(10, '#9c6b2e', '① 明暦の大火後、広い境内の寺院が縁に集まる')}
-    ${box(50, '#5c7a52', '② 本郷台地から続く高台で、延焼しにくい')}
-    ${box(90, '#b5533c', '③ 1945年、大規模火災の条件が重ならなかった')}
-    ${box(130, '#1b4b43', '④ 戦後、住民が町並みの保存に取り組む')}
-    <path d="M150 164 v14 m-5 -6 l5 6 l5 -6" stroke="#6b6259" stroke-width="2" fill="none"/>
-    <rect x="20" y="184" width="260" height="38" rx="3" fill="#2a2622" opacity="0.09" stroke="#2a2622" stroke-width="2"/>
-    <text x="150" y="200" font-size="12" font-weight="700" fill="#2a2622" text-anchor="middle">今の谷中の町並み</text>
-    <text x="150" y="215" font-size="11" fill="#6b6259" text-anchor="middle">維持され続けて初めて残る状態</text>
+  <svg viewBox="0 0 320 480" role="img" aria-labelledby="why-title why-desc">
+    <title id="why-title">1657年から1984年までの谷中の出来事の年表</title>
+    <desc id="why-desc">明暦の大火で寺が集まった1657年、上野戦争の1868年、関東大震災の1923年、3月4日の空襲の1945年、五重塔が焼けた1957年、谷根千が創刊された1984年を、縦の軸に並べた年表。1923年より前は縮め、1923年以降は拡大して表示している。</desc>
+    <rect width="320" height="480" fill="#f3efe6"/>
+    <line x1="40" y1="30" x2="40" y2="150" stroke="#a89f92" stroke-width="2.2"/>
+    <path d="M32 156 l16 -6 M32 164 l16 -6" stroke="#6b6259" stroke-width="2" fill="none"/>
+    <text x="62" y="166" font-size="11" fill="#6b6259">↑ 266年を縮めて表示（1年0.45px）</text>
+    <line x1="40" y1="170" x2="40" y2="452" stroke="#a89f92" stroke-width="2.2"/>
+    <text x="62" y="470" font-size="11" fill="#6b6259">↑ 1923年以降は拡大（1年4px）</text>
+    ${parts}
   </svg>
-  <figcaption>焼け残ったのは幸運ひとつではなく、地形・都市の作り・人の意思が重なった結果です。</figcaption>
+  <figcaption>1923年以降の61年に、震災・空襲・放火・保存運動が続きます。1945年と1957年は、残った谷中が失ったものの年です。</figcaption>
 </figure>`;
 }
 

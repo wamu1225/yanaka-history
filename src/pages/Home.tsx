@@ -56,16 +56,26 @@ export default function Home() {
           <div key={g.title} className="category-group">
             <h3 className="hook-group__title">{g.title}</h3>
             <p className="category-group__dek">{g.lead}</p>
-            <ul className="category-group__list hook-group__list">
-              {g.ids.map((id) => (
-                <li key={id}>
-                  <a href={href(`/articles/${id}/`)}>
-                    {ARTICLE_ICON[id] && <Icon name={ARTICLE_ICON[id]} size={20} />}
-                    <span>{titleOf(id)}</span>
+            {(() => {
+              const [first, ...others] = g.ids;
+              const art = articles.find((x) => x.id === first);
+              return (
+                <>
+                  <a className="hook-lead" href={href(`/articles/${first}/`)}>
+                    {ARTICLE_ICON[first] && <span className="hook-q__icon"><Icon name={ARTICLE_ICON[first]} size={22} /></span>}
+                    <span className="hook-q__text">
+                      <span className="hook-lead__title">{titleOf(first)}</span>
+                      <span className="hook-lead__dek">{art?.dek}</span>
+                    </span>
                   </a>
-                </li>
-              ))}
-            </ul>
+                  <ul className="hook-tags">
+                    {others.map((id) => (
+                      <li key={id}><a href={href(`/articles/${id}/`)}>{titleOf(id)}</a></li>
+                    ))}
+                  </ul>
+                </>
+              );
+            })()}
           </div>
         ))}
       </section>

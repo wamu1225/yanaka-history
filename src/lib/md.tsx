@@ -32,13 +32,16 @@ export function extractHeadings(content: string): string[] {
     .map((b) => b.slice(3));
 }
 
-export function renderMarkdown(content: string): ReactNode[] {
+export function renderMarkdown(content: string, figureHtml?: string | null): ReactNode[] {
   let h2Index = 0;
   return content
     .split(/\n{2,}/)
     .map((b) => b.trim())
     .filter(Boolean)
     .map((block, i) => {
+      if (block === '{{fig}}') {
+        return figureHtml ? <div key={i} dangerouslySetInnerHTML={{ __html: figureHtml }} /> : null;
+      }
       if (block.startsWith('## ')) {
         return (
           <h2 key={i} id={`sec-${h2Index++}`}>
