@@ -344,9 +344,9 @@ function buildWhySurvivedSvg(): string {
     <rect width="320" height="492" fill="#f3efe6"/>
     <line x1="40" y1="30" x2="40" y2="150" stroke="#a89f92" stroke-width="2.2"/>
     <path d="M32 156 l16 -6 M32 164 l16 -6" stroke="#6b6259" stroke-width="2" fill="none"/>
-    <text x="62" y="166" font-size="11" fill="#6b6259">↑ 266年を縮めて表示（1年0.45px）</text>
+    <text x="62" y="166" font-size="11.5" fill="#6b6259">↑ 266年を縮めて表示（1年0.45px）</text>
     <line x1="40" y1="170" x2="40" y2="462" stroke="#a89f92" stroke-width="2.2"/>
-    <text x="62" y="484" font-size="11" fill="#6b6259">↑ 1923年以降は拡大（1年4px）</text>
+    <text x="62" y="484" font-size="11.5" fill="#6b6259">↑ 1923年以降は拡大（1年4px）</text>
     ${parts}
   </svg>
   <figcaption>1923年以降の61年に、震災・空襲・放火・保存運動が続きます。1945年と1957年は、残った谷中が失ったものの年です。</figcaption>
