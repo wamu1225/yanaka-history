@@ -417,9 +417,9 @@ Error generating stack: `+e.message+`
     <rect width="320" height="492" fill="#f3efe6"/>
     <line x1="40" y1="30" x2="40" y2="150" stroke="#a89f92" stroke-width="2.2"/>
     <path d="M32 156 l16 -6 M32 164 l16 -6" stroke="#6b6259" stroke-width="2" fill="none"/>
-    <text x="62" y="166" font-size="11" fill="#6b6259">↑ 266年を縮めて表示（1年0.45px）</text>
+    <text x="62" y="166" font-size="11.5" fill="#6b6259">↑ 266年を縮めて表示（1年0.45px）</text>
     <line x1="40" y1="170" x2="40" y2="462" stroke="#a89f92" stroke-width="2.2"/>
-    <text x="62" y="484" font-size="11" fill="#6b6259">↑ 1923年以降は拡大（1年4px）</text>
+    <text x="62" y="484" font-size="11.5" fill="#6b6259">↑ 1923年以降は拡大（1年4px）</text>
     ${[{y:30,year:`1657`,lines:[`明暦の大火。寺が`,`谷中の縁へ移る`],color:`#9c6b2e`},{y:125,year:`1868`,lines:[`上野戦争。経王寺の`,`山門に弾痕が残る`],color:`#9c6b2e`},{y:190,year:`1923`,lines:[`関東大震災。低地は`,`焼け、台地の谷中は残る`],color:`#5c7a52`},{y:278,year:`1945年3月4日`,lines:[`空襲。死傷約500人・`,`全半壊約200戸`],color:`#b5533c`},{y:326,year:`1957`,lines:[`五重塔が放火で全焼`],color:`#b5533c`},{y:434,year:`1984`,lines:[`『谷根千』創刊。`,`住民が町を守る側に`],color:`#1b4b43`}].map(e=>`<circle cx="40" cy="${e.y}" r="8" fill="${e.color}"/><text x="62" y="${e.y-3}" font-size="13" font-weight="700" fill="#2a2622">${e.year}</text>`+e.lines.map((t,n)=>`<text x="62" y="${e.y+12+n*13}" font-size="11.5" fill="#2a2622">${t}</text>`).join(``)).join(`
     `)}
   </svg>
