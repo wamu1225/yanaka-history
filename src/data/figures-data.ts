@@ -128,24 +128,38 @@ function buildZoneMapSvg(): string {
 
 // 3月10日の東京大空襲と3月4日の空襲、谷中への影響の対比
 function buildMarch10Vs4Svg(): string {
+  // 棒は実数に比例（B29は1機=0.38px、死者は1人=0.0014px）。3月4日の死者は幅0.9pxで、線のようにしか見えない
+  const bar = (y: number, w: number, c: string) => `<rect x="14" y="${y}" width="${Math.max(w, 1.5)}" height="9" fill="${c}"/>`;
   return `<figure class="fig">
-  <svg viewBox="0 0 320 200" role="img" aria-labelledby="mar-title mar-desc">
-    <title id="mar-title">3月10日の東京大空襲と3月4日の空襲、谷中への影響の違いを示す図</title>
-    <desc id="mar-desc">3月10日は谷中の外側が標的になり被害を免れた一方、3月4日は谷中自身が空襲を受けたことを示す対比図。</desc>
-    <g transform="translate(14,14)">
-      <rect x="0" y="0" width="292" height="76" fill="#e3cfa6" opacity="0.6" />
-      <text x="10" y="22" font-size="13" font-weight="700" fill="#2a2622">3月10日（東京大空襲）</text>
-      <text x="10" y="42" font-size="12" fill="#6b6259">標的は浅草区・下谷区東部など低地</text>
-      <text x="10" y="60" font-size="12" fill="#6b6259">谷中は主爆撃目標の外側＝ほぼ無傷</text>
-    </g>
-    <g transform="translate(14,100)">
-      <rect x="0" y="0" width="292" height="76" fill="#d9b47c" opacity="0.6" />
-      <text x="10" y="22" font-size="13" font-weight="700" fill="#2a2622">3月4日（谷中自身への空襲）</text>
-      <text x="10" y="42" font-size="12" fill="#6b6259">谷中小学校周辺が直接被災</text>
-      <text x="10" y="60" font-size="12" fill="#6b6259">死傷約500人・全半壊約200戸</text>
-    </g>
+  <svg viewBox="0 0 320 270" role="img" aria-labelledby="mar-title mar-desc">
+    <title id="mar-title">3月4日と3月10日の空襲の比較</title>
+    <desc id="mar-desc">時刻、B29の機数、東京全体の死者数、谷中への影響を、3月4日と3月10日で並べた比較図。機数と死者は棒の長さが実数に比例している。</desc>
+    <rect width="320" height="270" fill="#f3efe6"/>
+    <rect x="0" y="0" width="320" height="22" fill="#d9b47c" opacity="0.7"/>
+    <text x="14" y="16" font-size="13" font-weight="700" fill="#2a2622">3月4日（朝）</text>
+    <rect x="0" y="136" width="320" height="22" fill="#b5533c" opacity="0.35"/>
+    <text x="14" y="152" font-size="13" font-weight="700" fill="#2a2622">3月10日（真夜中）</text>
+    <text x="14" y="40" font-size="11.5" fill="#6b6259">時刻</text>
+    <text x="60" y="40" font-size="12" fill="#2a2622">8時40分ごろ・小雪（谷中）</text>
+    <text x="14" y="62" font-size="11.5" fill="#6b6259">B29</text>
+    ${bar(54, 159 * 0.38, '#9c6b2e')}
+    <text x="${14 + 159 * 0.38 + 6}" y="63" font-size="12" fill="#2a2622">159機</text>
+    <text x="14" y="86" font-size="11.5" fill="#6b6259">東京全体の死者</text>
+    ${bar(92, 650 * 0.0014, '#b5533c')}
+    <text x="24" y="101" font-size="12" fill="#2a2622">650人あまり</text>
+    <text x="14" y="124" font-size="11.5" fill="#6b6259">谷中</text>
+    <text x="48" y="124" font-size="12" font-weight="700" fill="#2a2622">死傷約500人・全半壊約200戸</text>
+    <text x="14" y="176" font-size="11.5" fill="#6b6259">時刻</text>
+    <text x="60" y="176" font-size="12" fill="#2a2622">午前0時8分</text>
+    <text x="14" y="198" font-size="11.5" fill="#6b6259">B29</text>
+    ${bar(190, 344 * 0.38, '#9c6b2e')}
+    <text x="${14 + 344 * 0.38 + 6 > 250 ? 14 : 14 + 344 * 0.38 + 6}" y="${14 + 344 * 0.38 + 6 > 250 ? 214 : 199}" font-size="12" fill="#2a2622">344機</text>
+    <text x="14" y="228" font-size="11.5" fill="#6b6259">東京全体の死者</text>
+    ${bar(234, 95000 * 0.0014, '#b5533c')}
+    <text x="14" y="261" font-size="12" fill="#2a2622">9万5千人超</text>
+    <text x="100" y="261" font-size="12" font-weight="700" fill="#2a2622">谷中は台地の上で、焼けた地域の外</text>
   </svg>
-  <figcaption>日付の近い2つの空襲は、谷中への影響がまったく異なります。3月10日の東京大空襲は谷中の外側を焼き、3月4日の空襲は谷中自身を直接焼きました。</figcaption>
+  <figcaption>棒の長さは実数に比例します。東京全体の死者は3月10日が約150倍ですが、谷中の町を傷つけたのは3月4日でした。</figcaption>
 </figure>`;
 }
 
@@ -412,30 +426,32 @@ function buildAsakuraTimelineSvg(): string {
 }
 
 function buildFoodCompareSvg(): string {
-  const rows = [
-    { y: 74, label: '場所', a: ['荒川区西日暮里', '（旧・谷中本村）'], b: ['荒川区', '（日暮里駅そばの芋坂）'] },
-    { y: 122, label: '始まり', a: ['江戸時代に', '谷中本村で栽培'], b: ['1819年に', '藤の木茶屋を開く'] },
-    { y: 170, label: 'いま', a: ['畑は消え、産地は', '千葉・静岡など'], b: ['漱石・子規の', '作品にも登場'] },
-  ];
-  const cells = rows
-    .map((r) =>
-      `<line x1="8" y1="${r.y - 14}" x2="312" y2="${r.y - 14}" stroke="#a89f92" stroke-width="1"/>` +
-      `<text x="10" y="${r.y + 4}" font-size="11.5" font-weight="700" fill="#6b6259">${r.label}</text>` +
-      r.a.map((l, i) => `<text x="52" y="${r.y + i * 14}" font-size="11.5" fill="#2a2622">${l}</text>`).join('') +
-      r.b.map((l, i) => `<text x="168" y="${r.y + i * 14}" font-size="11.5" fill="#2a2622">${l}</text>`).join(''),
-    )
-    .join('');
+  // 位置関係だけを示す模式図（縮尺なし）。台東区谷中の北に荒川区西日暮里1・2丁目、JR線をはさんだ東に東日暮里5丁目
   return `<figure class="fig">
-  <svg viewBox="0 0 320 206" role="img" aria-labelledby="food-title food-desc">
-    <title id="food-title">谷中生姜と羽二重団子の比較表の図</title>
-    <desc id="food-desc">谷中の名を持つ二つの名物が、どちらも台東区谷中ではなく荒川区で生まれたことを、場所・始まり・現在の三つの観点で並べた比較図。</desc>
-    <rect width="320" height="206" fill="#f3efe6"/>
-    <text x="52" y="38" font-size="13" font-weight="700" fill="#9c6b2e">谷中生姜</text>
-    <text x="168" y="38" font-size="13" font-weight="700" fill="#b5533c">羽二重団子</text>
-    ${cells}
-    <line x1="8" y1="192" x2="312" y2="192" stroke="#a89f92" stroke-width="1"/>
+  <svg viewBox="0 0 320 230" role="img" aria-labelledby="food-title food-desc">
+    <title id="food-title">谷中・西日暮里・東日暮里の位置関係（模式図）</title>
+    <desc id="food-desc">台東区谷中の北側に荒川区の西日暮里1・2丁目があり、谷中生姜の畑はそこにあった。羽二重団子の本店は、JR線をはさんだ東側の東日暮里5丁目にある。縮尺のない模式図。</desc>
+    <rect width="320" height="230" fill="#f3efe6"/>
+    <path d="M0 0 H320 V112 L250 118 L170 108 L90 116 L0 110 Z" fill="#e3cfa6" opacity="0.7"/>
+    <path d="M0 110 L90 116 L170 108 L250 118 L320 112 V230 H0 Z" fill="#d9c9b3" opacity="0.7"/>
+    <path d="M0 110 L90 116 L170 108 L250 118 L320 112" stroke="#6b6259" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+    <path d="M172 18 C168 60 176 90 180 118 C184 150 178 190 174 224" stroke="#2a2622" stroke-width="3" stroke-dasharray="9 3" fill="none"/>
+    <text x="184" y="214" font-size="11.5" fill="#2a2622">JR線</text>
+    <text x="10" y="18" font-size="13" font-weight="700" fill="#9c6b2e">荒川区</text>
+    <text x="10" y="132" font-size="13" font-weight="700" fill="#2a2622">台東区</text>
+    <text x="270" y="106" font-size="11.5" fill="#6b6259">区境</text>
+    <circle cx="22" cy="64" r="8" fill="#6f8f4e"/>
+    <text x="36" y="60" font-size="12" font-weight="700" fill="#2a2622">西日暮里1・2丁目</text>
+    <text x="36" y="76" font-size="11.5" fill="#2a2622">谷中本村・生姜の畑</text>
+    <circle cx="200" cy="64" r="8" fill="#b5533c"/>
+    <text x="214" y="60" font-size="12" font-weight="700" fill="#2a2622">東日暮里5丁目</text>
+    <text x="214" y="76" font-size="11.5" fill="#2a2622">羽二重団子の本店</text>
+    <circle cx="22" cy="176" r="8" fill="#9c6b2e"/>
+    <text x="36" y="172" font-size="12" font-weight="700" fill="#2a2622">谷中</text>
+    <text x="36" y="188" font-size="11.5" fill="#2a2622">寺町・谷中銀座・霊園</text>
+    <text x="10" y="224" font-size="11.5" fill="#6b6259">模式図（縮尺なし）</text>
   </svg>
-  <figcaption>どちらも台東区谷中の外、荒川区で生まれた名物です。「谷中」は地名より、この一帯の呼び名として使われています。</figcaption>
+  <figcaption>谷中生姜の畑も羽二重団子の本店も、区境を越えた荒川区にあります。</figcaption>
 </figure>`;
 }
 
