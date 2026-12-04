@@ -225,18 +225,18 @@ function buildOriginTimelineSvg(): string {
       const y = Y(e.yr);
       const ty = y + e.ty;
       const lead = e.ty ? `<path d="M48 ${y.toFixed(1)} L55 ${y.toFixed(1)} L55 ${(ty - 4).toFixed(1)} L60 ${(ty - 4).toFixed(1)}" stroke="#6b6259" stroke-width="1" fill="none"/>` : '';
-      return `<circle cx="40" cy="${y.toFixed(1)}" r="8" fill="${e.color}"/>` + lead +
+      return `<circle cx="40" cy="${y.toFixed(1)}" r="${e.yr >= 1868 ? 5 : 8}" fill="${e.color}"/>` + lead +
         `<text x="62" y="${(ty - 3).toFixed(1)}" font-size="13" font-weight="700" fill="#2a2622">${e.label}</text>` +
         e.lines.map((l, i) => `<text x="62" y="${(ty + 12 + i * 13).toFixed(1)}" font-size="11.5" fill="#2a2622">${l}</text>`).join('');
     })
     .join('\n    ');
   return `<figure class="fig">
-  <svg viewBox="0 0 320 520" role="img" aria-labelledby="origin-title origin-desc">
+  <svg viewBox="0 0 320 540" role="img" aria-labelledby="origin-title origin-desc">
     <title id="origin-title">谷中の寺町の年表（1625〜1874年）</title>
     <desc id="origin-desc">1625年の寛永寺の建立、1657年の明暦の大火と神田の寺の移転、1836年の経王寺の山門、1868年の上野戦争、1874年の谷中墓地の開設を、年に比例した縦の軸に並べた年表。</desc>
-    <rect width="320" height="520" fill="#f3efe6"/>
+    <rect width="320" height="540" fill="#f3efe6"/>
     <line x1="40" y1="30" x2="40" y2="${Y(1874).toFixed(1)}" stroke="#a89f92" stroke-width="2.2"/>
-    <text x="62" y="500" font-size="11.5" fill="#6b6259">縦の長さは年数に比例（1年1.6px）</text>
+    <text x="62" y="526" font-size="11.5" fill="#6b6259">縦の長さは年数に比例（1年1.6px）</text>
     ${parts}
   </svg>
   <figcaption>寺が集まった1657年から上野戦争まで211年。谷中の寺町は、それより長い時間を、戦火のない町として過ごしました。</figcaption>
@@ -354,7 +354,7 @@ function buildEnchoTimelineSvg(): string {
   const ev = [
     { yr: 1839, label: '1839', lines: ['圓朝が江戸の湯島で生まれる'], color: '#9c6b2e' },
     { yr: 1855, label: '1855', lines: ['16歳で真打ちになる'], color: '#9c6b2e' },
-    { yr: 1875, label: '1875', lines: ['柳橋で怪談会。この', 'ころ幽霊画を集めはじめる'], color: '#b5533c' },
+    { yr: 1875, label: '1875', lines: ['柳橋で怪談会を開く'], color: '#b5533c' },
     { yr: 1883, label: '1883', lines: ['山岡鉄舟が全生庵を建てる'], color: '#5c7a52' },
     { yr: 1900, label: '1900', lines: ['圓朝が62歳で没し、', '全生庵に墓ができる'], color: '#2a2622' },
     { yr: 1922, label: '1922', lines: ['幽霊画が全生庵に', '納められる'], color: '#b5533c' },
