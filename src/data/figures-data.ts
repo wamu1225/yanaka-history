@@ -1,11 +1,7 @@
 // 記事本文に付随する自作SVG模式図のSSOT。
 // React版（ArticlePage.tsx）と prerender.ts が同じHTML文字列を共用する（figures-data方式）。
 
-import { zones } from './zones';
-
 export type Figure = { html: string };
-
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // ⚠️ viewBoxは390px幅のモバイル表示でも実効フォントが11px以上になるよう、
 // 表示上限幅に近い値に抑えている（O-2-25の再発防止。svg-legibility.cjsと同じ
