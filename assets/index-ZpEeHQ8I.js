@@ -427,7 +427,7 @@ Error generating stack: `+e.message+`
     <text x="62" y="526" font-size="11.5" fill="#6b6259">縦の長さは年数に比例（1年1.6px）</text>
     ${t}
   </svg>
-  <figcaption>寺が集まった1657年から上野戦争まで211年。谷中の寺町は、それより長い時間を、戦火のない町として過ごしました。</figcaption>
+  <figcaption>寺が集まった1657年から上野戦争まで211年。谷中墓地ができたのは、その6年後です。</figcaption>
 </figure>`}function ce(e,t,n,r,i){return`<figure class="fig">
   <svg viewBox="0 0 320 124" role="img" aria-labelledby="${e}-title ${e}-desc">
     <title id="${e}-title">${t}</title>
