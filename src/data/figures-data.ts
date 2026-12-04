@@ -44,88 +44,6 @@ function buildTerraceFigure(): string {
 // 実座標2点を基準にした概算であり、測量精度ではない相対位置の目安。
 // 地点名はSVG内テキストにせず、figure直下のHTML凡例に置くことで、
 // viewBoxの拡大縮小の影響を受けない可読性を保証する構成。
-function buildZoneMapSvg(): string {
-  const allSpots = zones.flatMap((z) => z.spots.map((s) => ({ ...s, zoneId: z.id })));
-  const R_EARTH_M = 111_320;
-  const lat0 = allSpots.reduce((s, p) => s + p.lat, 0) / allSpots.length;
-  const cosLat = Math.cos((lat0 * Math.PI) / 180);
-
-  const toXY = (lat: number, lng: number) => ({
-    x: lng * cosLat * R_EARTH_M,
-    y: -lat * R_EARTH_M,
-  });
-
-  const pts = allSpots.map((s, i) => ({ ...s, num: i + 1, ...toXY(s.lat, s.lng) }));
-  const minX = Math.min(...pts.map((p) => p.x));
-  const maxX = Math.max(...pts.map((p) => p.x));
-  const minY = Math.min(...pts.map((p) => p.y));
-  const maxY = Math.max(...pts.map((p) => p.y));
-
-  const PAD = 30;
-  const W = 300;
-  const H = 340;
-  const spanX = maxX - minX || 1;
-  const spanY = maxY - minY || 1;
-  const scale = Math.min((W - PAD * 2) / spanX, (H - PAD * 2 - 30) / spanY);
-
-  const px = (x: number) => PAD + (x - minX) * scale;
-  const py = (y: number) => PAD + (y - minY) * scale;
-
-  const dots = pts
-    .map((p) => {
-      const cx = px(p.x).toFixed(1);
-      const cy = py(p.y).toFixed(1);
-      const color = p.zoneId === 'damaged' ? '#6b6259' : '#9c6b2e';
-      return `<g>
-        <circle cx="${cx}" cy="${cy}" r="11" fill="${color}" stroke="#fff" stroke-width="2" />
-        <text x="${cx}" y="${cy}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${p.num}</text>
-      </g>`;
-    })
-    .join('\n');
-
-  const barMeters = 200;
-  const barPx = barMeters * scale;
-  const barX0 = PAD;
-  const barY = H - 34;
-
-  const legendItems = pts
-    .map((p) => `<li><span class="fig-map__dot fig-map__dot--${p.zoneId}">${p.num}</span>${esc(p.name)}</li>`)
-    .join('\n      ');
-
-  return `<figure class="fig fig--map">
-  <svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="ymap-title ymap-desc">
-    <title id="ymap-title">谷中の被災エリアと焼け残ったエリア、実座標にもとづく位置関係図</title>
-    <desc id="ymap-desc">各地点の緯度経度から算出した相対位置を示す図。測量精度の地図ではなく、日暮里駅と谷中霊園を基準にした概算図。番号は下の凡例と対応しています。</desc>
-    ${dots}
-    <g transform="translate(${W - 26}, 22)">
-      <line x1="0" y1="16" x2="0" y2="0" stroke="#2a2622" stroke-width="2" marker-end="url(#ymap-n-arrow)" />
-      <text x="0" y="-4" font-size="13" text-anchor="middle" fill="#2a2622">N</text>
-    </g>
-    <g transform="translate(${barX0}, ${barY})">
-      <line x1="0" y1="0" x2="${barPx.toFixed(1)}" y2="0" stroke="#2a2622" stroke-width="2" />
-      <line x1="0" y1="-4" x2="0" y2="4" stroke="#2a2622" stroke-width="2" />
-      <line x1="${barPx.toFixed(1)}" y1="-4" x2="${barPx.toFixed(1)}" y2="4" stroke="#2a2622" stroke-width="2" />
-      <text x="${(barPx / 2).toFixed(1)}" y="16" font-size="11" text-anchor="middle" fill="#2a2622">${barMeters}m</text>
-    </g>
-    <defs>
-      <marker id="ymap-n-arrow" markerWidth="8" markerHeight="8" refX="4" refY="1" orient="auto">
-        <path d="M0,8 L4,0 L8,8 Z" fill="#2a2622" />
-      </marker>
-    </defs>
-  </svg>
-  <div class="fig-map__legend">
-    <ol>
-      ${legendItems}
-    </ol>
-    <p class="fig-map__key">
-      <span class="fig-map__key-item"><span class="fig-map__dot fig-map__dot--damaged">●</span>被災したエリア</span>
-      <span class="fig-map__key-item"><span class="fig-map__dot fig-map__dot--surviving">●</span>焼け残ったエリア</span>
-    </p>
-  </div>
-  <figcaption>被災エリア3地点・焼け残ったエリア3地点の位置関係を、各地点の緯度経度から算出して描いた図。座標は日暮里駅・谷中霊園という実座標2点を基準にした概算であり、測量精度ではありません。</figcaption>
-</figure>`;
-}
-
 // 3月10日の東京大空襲と3月4日の空襲、谷中への影響の対比
 function buildMarch10Vs4Svg(): string {
   // 棒は実数に比例（B29は1機=0.38px、死者は1人=0.0014px）。3月4日の死者は幅0.9pxで、線のようにしか見えない
@@ -296,6 +214,39 @@ function buildTennojiTimelineSvg(): string {
 </figure>`;
 }
 
+function buildOriginTimelineSvg(): string {
+  // 縦の軸は年に比例（1年1.6px）。1874年は1868年と6年しか離れず文字が重なるので、点は実位置に置き、文字だけ下げて引き出し線でつなぐ
+  const Y = (yr: number) => 30 + (yr - 1625) * 1.6;
+  const ev = [
+    { yr: 1625, label: 1625, ty: 0, lines: ['寛永寺が上野の山に建つ'], color: '#9c6b2e' },
+    { yr: 1657, label: 1657, ty: 0, lines: ['明暦の大火。神田の寺が', '谷中へ移りはじめる', '（経王寺は2年前に創建）'], color: '#b5533c' },
+    { yr: 1836, label: 1836, ty: 0, lines: ['経王寺の山門が建つ'], color: '#9c6b2e' },
+    { yr: 1868, label: 1868, ty: 0, lines: ['上野戦争。山門に', '弾痕が残る'], color: '#b5533c' },
+    { yr: 1874, label: 1874, ty: 60, lines: ['谷中墓地が開設される'], color: '#5c7a52' },
+  ];
+  const parts = ev
+    .map((e) => {
+      const y = Y(e.yr);
+      const ty = y + e.ty;
+      const lead = e.ty ? `<path d="M48 ${y.toFixed(1)} L55 ${y.toFixed(1)} L55 ${(ty - 4).toFixed(1)} L60 ${(ty - 4).toFixed(1)}" stroke="#6b6259" stroke-width="1" fill="none"/>` : '';
+      return `<circle cx="40" cy="${y.toFixed(1)}" r="8" fill="${e.color}"/>` + lead +
+        `<text x="62" y="${(ty - 3).toFixed(1)}" font-size="13" font-weight="700" fill="#2a2622">${e.label}</text>` +
+        e.lines.map((l, i) => `<text x="62" y="${(ty + 12 + i * 13).toFixed(1)}" font-size="11.5" fill="#2a2622">${l}</text>`).join('');
+    })
+    .join('\n    ');
+  return `<figure class="fig">
+  <svg viewBox="0 0 320 520" role="img" aria-labelledby="origin-title origin-desc">
+    <title id="origin-title">谷中の寺町の年表（1625〜1874年）</title>
+    <desc id="origin-desc">1625年の寛永寺の建立、1657年の明暦の大火と神田の寺の移転、1836年の経王寺の山門、1868年の上野戦争、1874年の谷中墓地の開設を、年に比例した縦の軸に並べた年表。</desc>
+    <rect width="320" height="520" fill="#f3efe6"/>
+    <line x1="40" y1="30" x2="40" y2="${Y(1874).toFixed(1)}" stroke="#a89f92" stroke-width="2.2"/>
+    <text x="62" y="500" font-size="11.5" fill="#6b6259">縦の長さは年数に比例（1年1.6px）</text>
+    ${parts}
+  </svg>
+  <figcaption>寺が集まった1657年から上野戦争まで211年。谷中の寺町は、それより長い時間を、戦火のない町として過ごしました。</figcaption>
+</figure>`;
+}
+
 function buildLinearTimeline(id: string, title: string, desc: string, nodes: { x: number; year: string; lines: string[]; color: string }[], caption: string): string {
   const parts = nodes
     .map((n) =>
@@ -402,11 +353,35 @@ function buildKannonjiTimelineSvg(): string {
 }
 
 function buildEnchoTimelineSvg(): string {
-  return buildLinearTimeline('encho', '三遊亭圓朝と全生庵の年表の図', '天保10年の圓朝の誕生、明治16年の山岡鉄舟による全生庵の建立、明治33年の圓朝の没までの年表。', [
-    { x: 56, year: '1839', lines: ['圓朝が', '生まれる'], color: '#9c6b2e' },
-    { x: 160, year: '1883', lines: ['山岡鉄舟が', '全生庵を建立'], color: '#5c7a52' },
-    { x: 262, year: '1900', lines: ['圓朝が没し', '全生庵に墓所'], color: '#2a2622' },
-  ], '圓朝は鉄舟に禅を学んだ縁で、全生庵に墓所を構えました。命日の8月11日にあたる円朝忌には、毎年8月に幽霊画が公開されます。');
+  // 縦の軸は年に比例（1年4.5px）
+  const Y = (yr: number) => 30 + (yr - 1839) * 4.5;
+  const ev = [
+    { yr: 1839, label: '1839', lines: ['圓朝が江戸の湯島で生まれる'], color: '#9c6b2e' },
+    { yr: 1855, label: '1855', lines: ['16歳で真打ちになる'], color: '#9c6b2e' },
+    { yr: 1875, label: '1875', lines: ['柳橋で怪談会。この', 'ころ幽霊画を集めはじめる'], color: '#b5533c' },
+    { yr: 1883, label: '1883', lines: ['山岡鉄舟が全生庵を建てる'], color: '#5c7a52' },
+    { yr: 1900, label: '1900', lines: ['圓朝が62歳で没し、', '全生庵に墓ができる'], color: '#2a2622' },
+    { yr: 1922, label: '1922', lines: ['幽霊画が全生庵に', '納められる'], color: '#b5533c' },
+  ];
+  const parts = ev
+    .map((e) => {
+      const y = Y(e.yr);
+      return `<circle cx="40" cy="${y.toFixed(1)}" r="8" fill="${e.color}"/>` +
+        `<text x="62" y="${(y - 3).toFixed(1)}" font-size="13" font-weight="700" fill="#2a2622">${e.label}</text>` +
+        e.lines.map((l, i) => `<text x="62" y="${(y + 12 + i * 13).toFixed(1)}" font-size="11.5" fill="#2a2622">${l}</text>`).join('');
+    })
+    .join('\n    ');
+  return `<figure class="fig">
+  <svg viewBox="0 0 320 470" role="img" aria-labelledby="encho-title encho-desc">
+    <title id="encho-title">三遊亭圓朝と幽霊画の年表（1839〜1922年）</title>
+    <desc id="encho-desc">1839年の圓朝の誕生、1855年の真打ち、1875年の怪談会、1883年の全生庵の建立、1900年の圓朝の没、1922年の幽霊画の寄贈を、年に比例した縦の軸に並べた年表。</desc>
+    <rect width="320" height="470" fill="#f3efe6"/>
+    <line x1="40" y1="30" x2="40" y2="${Y(1922).toFixed(1)}" stroke="#a89f92" stroke-width="2.2"/>
+    <text x="62" y="450" font-size="11.5" fill="#6b6259">縦の長さは年数に比例（1年4.5px）</text>
+    ${parts}
+  </svg>
+  <figcaption>幽霊画が全生庵に納められたのは、圓朝の没後22年の1922年です。1923年の震災で、藤浦家にあった圓朝の日記や原稿の多くが焼けました。</figcaption>
+</figure>`;
 }
 
 function buildSuwaTimelineSvg(): string {
@@ -502,7 +477,7 @@ export function heroSceneSvg(): string {
 
 const figures: Record<string, Figure> = {
   'kanto-earthquake': { html: buildTerraceFigure() },
-  'yanaka-origin': { html: buildZoneMapSvg() },
+  'yanaka-origin': { html: buildOriginTimelineSvg() },
   'march10-vs-march4': { html: buildMarch10Vs4Svg() },
   'yanaka-cemetery': { html: buildCemeteryTimelineSvg() },
   'yanesen-preservation': { html: buildPreservationTimelineSvg() },
