@@ -7,31 +7,33 @@ export type Figure = { html: string };
 // 表示上限幅に近い値に抑えている（O-2-25の再発防止。svg-legibility.cjsと同じ
 // 測定方法で実測済み）。
 function buildTerraceFigure(): string {
+  // 棒の長さは焼失世帯の割合に比例（100% = 280px）。台東区史通史編Ⅲの世帯数から計算
+  const rows = [
+    { name: '浅草区', pct: 92.8, detail: '59,192 / 63,760世帯', color: '#b5533c' },
+    { name: '下谷区', pct: 73.8, detail: '33,497 / 45,400世帯', color: '#c98a4b' },
+    { name: '東京市全体', pct: 62.4, detail: '301,163 / 483,000世帯', color: '#8a8072' },
+  ];
+  const parts = rows
+    .map((r, i) => {
+      const y = 62 + i * 78;
+      const w = (r.pct * 2.8).toFixed(1);
+      return `<text x="20" y="${y}" font-size="13" font-weight="700" fill="#2a2622">${r.name}</text>` +
+        `<rect x="20" y="${y + 8}" width="280" height="26" fill="#e6dfd0"/>` +
+        `<rect x="20" y="${y + 8}" width="${w}" height="26" fill="${r.color}"/>` +
+        `<text x="${Math.min(20 + Number(w) - 8, 292)}" y="${y + 27}" font-size="14" font-weight="700" fill="#fff" text-anchor="end">${r.pct}%</text>` +
+        `<text x="20" y="${y + 52}" font-size="11.5" fill="#6b6259">${r.detail}が全焼か半焼</text>`;
+    })
+    .join('\n    ');
   return `<figure class="fig">
   <svg viewBox="0 0 320 300" role="img" aria-labelledby="terrace-title terrace-desc">
-    <title id="terrace-title">台地と低地の高低差が延焼を分けた模式図</title>
-    <desc id="terrace-desc">低地側で発生した火災が、台地の崖線と寺院の緑地に阻まれて谷中側へ広がらなかった様子を示す概念図。実際の地形の精密な縮尺ではありません。</desc>
-    <g transform="translate(14,14)">
-      <rect x="0" y="0" width="292" height="80" fill="#e3cfa6" />
-      <text x="10" y="22" font-size="13" fill="#2a2622">低地（浅草区、下谷区東部）</text>
-      <text x="10" y="42" font-size="12" fill="#6b6259">ほぼ全域が焼失</text>
-      <path d="M 20 62 L 70 50 L 120 62 L 170 46 L 220 64 L 270 48" fill="none" stroke="#b5533c" stroke-width="4" stroke-linecap="round" opacity="0.8" />
-    </g>
-    <g transform="translate(14,100)">
-      <rect x="0" y="0" width="292" height="16" fill="#8a8072" />
-      <text x="146" y="12" font-size="12" fill="#fff" text-anchor="middle">崖線</text>
-    </g>
-    <g transform="translate(14,124)">
-      <rect x="0" y="0" width="292" height="150" fill="#d9b47c" opacity="0.5" />
-      <text x="10" y="24" font-size="13" fill="#2a2622">台地（谷中）</text>
-      <text x="10" y="44" font-size="12" fill="#6b6259">寺院の境内が緑地帯になる</text>
-      <circle cx="50" cy="90" r="20" fill="#5c7a52" opacity="0.7" />
-      <circle cx="110" cy="105" r="26" fill="#5c7a52" opacity="0.7" />
-      <circle cx="185" cy="88" r="22" fill="#5c7a52" opacity="0.7" />
-      <circle cx="245" cy="100" r="24" fill="#5c7a52" opacity="0.7" />
-    </g>
+    <title id="terrace-title">関東大震災で焼けた世帯の割合（1923年）</title>
+    <desc id="terrace-desc">浅草区92.8%、下谷区73.8%、東京市全体62.4%を、棒の長さが割合に比例する横棒で比べた図。</desc>
+    <rect width="320" height="300" fill="#f3efe6"/>
+    <text x="20" y="30" font-size="12.5" font-weight="700" fill="#2a2622">焼けた世帯の割合（全焼・半焼）</text>
+    ${parts}
+    <text x="20" y="290" font-size="11.5" fill="#6b6259">棒の右端が100%。台東区史通史編Ⅲの数字から計算</text>
   </svg>
-  <figcaption>低地から迫る火災は、台地の崖線と寺院の広い境内や樹木に遮られ、谷中の内側まで届きにくいものでした。図は地形の高低差と緑地の役割を示す概念図で、実際の街路の精密な形を表すものではありません。</figcaption>
+  <figcaption>下谷区は、上野台より東側が焼けた区です。区の外で数えた東京市全体の割合より高く、浅草区はほぼ全域が焼けました。谷中の寺町は、上野台地の上にあります。</figcaption>
 </figure>`;
 }
 
@@ -96,7 +98,7 @@ function buildCemeteryTimelineSvg(): string {
     ${node(205, '1957', '五重塔が|放火事件で焼失', '#b5533c')}
     ${node(270, '今', '心礎と礎石|のみ現存', '#2a2622')}
   </svg>
-  <figcaption>天王寺の境内地は明治7年（1874年）に「谷中墓地」となり、昭和10年（1935年）に「谷中霊園」へ改称されました。震災・空襲を耐えた五重塔は、昭和32年（1957年）の放火心中事件で失われています。</figcaption>
+  <figcaption>天王寺の境内地は明治7年（1874年）に「谷中墓地」となり、昭和10年（1935年）に「谷中霊園」へ改称されました。震災・空襲を耐えた五重塔は、昭和32年（1957年）の放火で失われています。</figcaption>
 </figure>`;
 }
 
@@ -190,23 +192,37 @@ function buildYoshidayaTimelineSvg(): string {
 
 // 天王寺（感応寺から天台宗寺院へ）の年表
 function buildTennojiTimelineSvg(): string {
-  const node = (x: number, year: string, label: string, color: string) =>
-    `<circle cx="${x}" cy="54" r="9" fill="${color}"/>` +
-    `<text x="${x}" y="34" font-size="12.5" font-weight="700" fill="#2a2622" text-anchor="middle">${year}</text>` +
-    `<text x="${x}" y="80" font-size="12" fill="#2a2622" text-anchor="middle">${label.split('|')[0]}</text>` +
-    (label.includes('|') ? `<text x="${x}" y="92" font-size="12" fill="#2a2622" text-anchor="middle">${label.split('|')[1]}</text>` : '');
+  // 縦の軸は年に比例（1年1.45px）。太い帯は五重塔が立っていた期間
+  const Y = (yr: number) => 30 + (yr - 1644) * 1.45;
+  const bar = (from: number, to: number) =>
+    `<rect x="32" y="${Y(from).toFixed(1)}" width="14" height="${(Y(to) - Y(from)).toFixed(1)}" fill="#9c6b2e"/>`;
+  const ev = [
+    { yr: 1644, year: '1644', lines: ['最初の五重塔が建つ'], c: '#9c6b2e' },
+    { yr: 1772, year: '1772', lines: ['目黒行人坂の大火で焼ける'], c: '#b5533c' },
+    { yr: 1791, year: '1791', lines: ['八田清兵衛ら48人が再建', '高さ34.18メートル'], c: '#9c6b2e' },
+    { yr: 1891, year: '1891', lines: ['露伴が小説『五重塔』を発表'], c: '#5c7a52' },
+    { yr: 1908, year: '1908', lines: ['東京市に寄贈される'], c: '#5c7a52' },
+    { yr: 1957, year: '1957', lines: ['7月6日、放火で焼ける'], c: '#b5533c' },
+  ];
+  const parts = ev
+    .map((e) => {
+      const y = Y(e.yr);
+      return `<circle cx="39" cy="${y.toFixed(1)}" r="7" fill="${e.c}"/>` +
+        `<text x="62" y="${(y + 4).toFixed(1)}" font-size="13" font-weight="700" fill="#2a2622">${e.year}</text>` +
+        e.lines.map((l, i) => `<text x="108" y="${(y + 4 + i * 14).toFixed(1)}" font-size="12" fill="#2a2622">${l}</text>`).join('');
+    })
+    .join('\n    ');
   return `<figure class="fig">
-  <svg viewBox="0 0 320 110" role="img" aria-labelledby="tennoji-title tennoji-desc">
-    <title id="tennoji-title">天王寺の年表の図</title>
-    <desc id="tennoji-desc">日蓮宗の感応寺が天台宗へ強制改宗させられてから、江戸三富と呼ばれるにぎわいを得るまでの年表。</desc>
-    <rect width="320" height="110" fill="#f3efe6"/>
-    <line x1="34" y1="54" x2="286" y2="54" stroke="#a89f92" stroke-width="2.2"/>
-    <path d="M286 54 l-8 -4 M286 54 l-8 4" stroke="#a89f92" stroke-width="2.2" fill="none"/>
-    ${node(50, '1698', '感応寺から|天台宗へ改宗', '#b5533c')}
-    ${node(150, '1699', '毘沙門天を|本尊に', '#9c6b2e')}
-    ${node(250, '1700', '富くじ興行を|公認（江戸三富）', '#5c7a52')}
+  <svg viewBox="0 0 320 ${Math.round(Y(1957) + 40)}" role="img" aria-labelledby="tennoji-title tennoji-desc">
+    <title id="tennoji-title">天王寺の五重塔が立っていた年月（1644〜1957年）</title>
+    <desc id="tennoji-desc">1644年の建立から1772年の焼失まで128年、空白の19年をはさんで、1791年の再建から1957年の焼失まで166年。縦の長さが年数に比例する年表。</desc>
+    <rect width="320" height="${Math.round(Y(1957) + 40)}" fill="#f3efe6"/>
+    <line x1="39" y1="${Y(1644).toFixed(1)}" x2="39" y2="${Y(1957).toFixed(1)}" stroke="#d3cabb" stroke-width="2"/>
+    ${bar(1644, 1772)}${bar(1791, 1957)}
+    ${parts}
+    <text x="62" y="${Math.round(Y(1957) + 28)}" font-size="11.5" fill="#6b6259">太い帯＝塔が立っていた期間（1年1.45px）</text>
   </svg>
-  <figcaption>天王寺はもと日蓮宗の感応寺でしたが、不受不施派への弾圧により元禄11年（1698年）に天台宗へ強制改宗させられました。翌年に毘沙門天を本尊とし、元禄13年（1700年）には富くじ興行を公認され、目黒不動・湯島天神とともに「江戸三富」と呼ばれるにぎわいを得ています。</figcaption>
+  <figcaption>塔が立っていたのは、1代目が128年、2代目が166年です。1772年から1791年までの19年は、塔のない境内でした。</figcaption>
 </figure>`;
 }
 
